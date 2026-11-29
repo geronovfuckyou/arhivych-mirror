@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         АРХИВЫЧ / ЗЕРКАЛО
 // @namespace    arhivych
-// @version      1.4.2
+// @version      1.4.3
 // @description  Зеркальное отражение видео ВКонтакте и VK Видео.
 // @author       АРХИВЫЧ
 // @match        https://vk.ru/*
@@ -17,8 +17,8 @@
 // @supportURL   https://github.com/geronovfuckyou/arhivych-mirror/issues
 // @updateURL    https://raw.githubusercontent.com/geronovfuckyou/arhivych-mirror/main/arhivych-mirror.meta.js
 // @downloadURL  https://raw.githubusercontent.com/geronovfuckyou/arhivych-mirror/main/arhivych-mirror.user.js
-// @icon         https://raw.githubusercontent.com/geronovfuckyou/arhivych-mirror/main/icon16.png
-// @icon64       https://raw.githubusercontent.com/geronovfuckyou/arhivych-mirror/main/icon64.png
+// @icon         https://raw.githubusercontent.com/geronovfuckyou/arhivych-mirror/main/mirror-icon16.png
+// @icon64       https://raw.githubusercontent.com/geronovfuckyou/arhivych-mirror/main/mirror-icon64.png
 // ==/UserScript==
 
 (() => {
