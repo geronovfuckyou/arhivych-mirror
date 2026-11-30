@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         АРХИВЫЧ / ЗЕРКАЛО
 // @namespace    arhivych
-// @version      1.4.3
+// @version      1.4.4
 // @description  Зеркальное отражение видео ВКонтакте и VK Видео.
 // @author       АРХИВЫЧ
 // @match        https://vk.ru/*
@@ -24,16 +24,17 @@
 (() => {
     'use strict';
 
-    const KEY = 'arhivych:mirror';
     const MEDIA = 'video.player-media';
     const TIMER = '.controls-left > .time';
 
-    let enabled = sessionStorage.getItem(KEY) === '1';
+    let enabled = false;
     let video = null;
     let timer = null;
     let originalScale = null;
     let hostSelector = '';
     let lastUrl = location.href;
+    let routeHref = lastUrl;
+    let routeKey = getRouteKey();
     let lastScan = -Infinity;
     let searchUntil = performance.now() + 10000;
     let pendingSearch = 0;
@@ -76,6 +77,42 @@
         cursor:pointer;
         transition:color .15s,background-color .15s;
     `;
+
+    function routeIdentity(pathname, z, w, hash) {
+        for (const part of [z, w, pathname, hash]) {
+            const match = part?.match(/(?:^|[\/#?=&])video(-?\d+_\d+)(?!\d)/);
+            if (match) return 'video:' + match[1];
+        }
+        return 'page:' + pathname;
+    }
+
+    function getRouteKey() {
+        const url = new URL(location.href);
+        return routeIdentity(
+            url.pathname,
+            url.searchParams.get('z'),
+            url.searchParams.get('w'),
+            url.hash
+        );
+    }
+
+    function resetMirror() {
+        if (!enabled) return;
+        enabled = false;
+        syncMirror();
+        updateButton();
+    }
+
+    function checkRoute() {
+        if (routeHref === location.href) return;
+        routeHref = location.href;
+
+        const next = getRouteKey();
+        if (next === routeKey) return;
+
+        routeKey = next;
+        resetMirror();
+    }
 
     function updateButton() {
         const label = enabled
@@ -151,8 +188,8 @@
         event.preventDefault();
         event.stopPropagation();
 
+        checkRoute();
         enabled = !enabled;
-        sessionStorage.setItem(KEY, enabled ? '1' : '0');
 
         syncMirror();
         updateButton();
@@ -295,8 +332,14 @@
         return best;
     }
 
-    function bind(next) {
+    function bind(next, interactive = false) {
         if (next === video) return;
+
+        if (video && ((!next && !routeKey.startsWith('video:')) ||
+            (next && video.getRootNode() !== next.getRootNode() &&
+             (!routeKey.startsWith('video:') || (interactive && video.isConnected))))) {
+            resetMirror();
+        }
 
         styleObserver.disconnect();
         controlsObserver.disconnect();
@@ -317,6 +360,7 @@
     }
 
     function update(force = false) {
+        checkRoute();
         if (document.hidden) return;
 
         const now = performance.now();
@@ -363,13 +407,14 @@
     }
 
     document.addEventListener('click', event => {
+        checkRoute();
         for (const node of event.composedPath()) {
             if (!(node instanceof ShadowRoot)) continue;
 
             const media = node.querySelector(MEDIA);
 
             if (media && area(media) > 0) {
-                bind(media);
+                bind(media, true);
                 searchUntil = 0;
                 return;
             }
@@ -392,6 +437,9 @@
     window.addEventListener('popstate', () => {
         update(true);
     });
+
+    window.navigation?.addEventListener('currententrychange', checkRoute);
+    window.addEventListener('hashchange', checkRoute);
 
     updateButton();
     update(true);

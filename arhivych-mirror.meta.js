@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         АРХИВЫЧ / ЗЕРКАЛО
 // @namespace    arhivych
-// @version      1.4.3
+// @version      1.4.4
 // @description  Зеркальное отражение видео ВКонтакте и VK Видео.
 // @author       АРХИВЫЧ
 // @match        https://vk.ru/*
